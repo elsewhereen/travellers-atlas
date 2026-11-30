@@ -936,7 +936,7 @@ body:not([data-view="map"]) .filter-active {
 }
 
 /* ---------- "The game has saved" notice on the map (lib/app.js) ---------- */
-body:not([data-view="map"]):not([data-view="sheet"]) .save-notice {
+body:not([data-view="map"]):not([data-view="sheet"]):not([data-view="inventory"]) .save-notice {
   display: none;
 }
 

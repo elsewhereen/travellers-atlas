@@ -26,6 +26,7 @@ Point it at your No Man's Sky save folder and it shows:
 - **A system view** (press G on a system's card): the station in the middle and every planet and moon around it, placed in the game's own order and directions, with a card for each body.
 - **A filter** that finds the nearest systems with the resources or station goods you need.
 - **A character sheet.** It shows your standing, ranks, ships, multi-tools and freighter with their stats, how good each roll is for its class, and an optimizer for tech layouts (supercharged slots and adjacency).
+- **Your whole inventory in one place.** Every container (exosuit, ships, freighter, storage containers, ingredient and corvette parts storage, exocraft) drawn as its slot grid, plus a table of every item with its total and where it lies. Search for an item, say Cobalt, and you see how much you have and where.
 - **Distances** from where you are to any portal address.
 
 No save file, or playing on a console? Type the portal glyphs of the system you're in (photo mode shows them) and the map works from those.

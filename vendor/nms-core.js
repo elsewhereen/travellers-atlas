@@ -289,6 +289,83 @@ function getConsecutiveConsonants(name) {
   return -1;
 }
 
+
+// The game's name filter, run at the end of every generated
+// name. Each position is checked in turn; a match swaps one letter at [offset] for set[random(set.length)],
+// one MWC step each. Example: "urdong" -> "urdono" (Urdono XIII in game).
+const NAME_FILTER = [
+  ['anal', 1, 'tdwzx'],
+  ['anus', 1, 'tdwzx'],
+  ['ass', 0, 'eo'],
+  ['bitch', 3, 'ao'],
+  ['blow', 0, 'caog'],
+  ['boner', 0, 'lvsz'],
+  ['clit', 3, 'cpfn'],
+  ['cock', 0, 'smlth'],
+  ['cuck', 3, 'aeiou'],
+  ['cum', 0, 'rgsn'],
+  ['cunt', 1, 'eio'],
+  ['dick', 2, 'aeol'],
+  ['dong', 3, 'teo'],
+  ['fag', 0, 'nmtz'],
+  ['felch', 0, 'njkmp'],
+  ['fuck', 0, 'zlbw'],
+  ['gook', 3, 'lnrb'],
+  ['hitler', 0, 'vmpl'],
+  ['homo', 1, 'eiu'],
+  ['jizz', 0, 'zrwl'],
+  ['kike', 2, 'rbl'],
+  ['kunt', 3, 'aeo'],
+  ['love', 2, 'mpbt'],
+  ['minge', 3, 'amlz'],
+  ['mong', 3, 'aoik'],
+  ['nazi', 0, 'ryvn'],
+  ['negr', 0, 'rvlt'],
+  ['nig', 0, 'rvxb'],
+  ['orgy', 2, 'vlos'],
+  ['paedo', 0, 'tmvs'],
+  ['paki', 2, 'ntr'],
+  ['pedo', 0, 'tmvs'],
+  ['penis', 0, 'klsr'],
+  ['piss', 2, 'cokl'],
+  ['porn', 0, 'tvbr'],
+  ['prick', 0, 'stbc'],
+  ['puss', 0, 'brsl'],
+  ['quee', 2, 'nlr'],
+  ['rape', 2, 'cnys'],
+  ['semen', 2, 'tzrv'],
+  ['sex', 0, 'tdrp'],
+  ['shag', 3, 'nml'],
+  ['shit', 3, 'nvsl'],
+  ['slag', 3, 'dnvy'],
+  ['slut', 2, 'aeo'],
+  ['spaz', 3, 'nlr'],
+  ['spic', 3, 'nlr'],
+  ['spunk', 1, 'lh'],
+  ['tard', 0, 'jcgwz'],
+  ['tit', 2, 'nmbc'],
+  ['turd', 3, 'nbtp'],
+  ['twat', 1, 'ehi'],
+  ['wank', 3, 'aei'],
+  ['whore', 0, 'csa'],
+  ['wog', 0, 'cslv'],
+  ['wop', 0, 'csld'],
+];
+
+function filterName(name, rng) {
+  const len = name.length;
+  for (let i = 0; i < len; i++) {
+    for (const [word, at, set] of NAME_FILTER) {
+      if (name.startsWith(word, i)) {
+        const c = set[rng.random(set.length)];
+        name = name.slice(0, i + at) + c + name.slice(i + at + 1);
+        break;
+      }
+    }
+  }
+  return name;
+}
+
 /**
  * letterMap: parsed letter_map.json (load once, pass in — see README for
  * lazy-loading pattern).
@@ -410,7 +487,7 @@ function generateName(letterMap, rng, alphasetIndexIn, minLength, maxLength) {
     name = insertVowel(name, rng, idx);
   }
 
-  return name;
+  return filterName(name, rng);
 }
 
 

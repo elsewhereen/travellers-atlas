@@ -179,9 +179,11 @@
       }
       const gainMain = pct(a, b, stat);
       out.innerHTML = `<p class="opt__main"><b>${esc(statLabel(stat))}</b> ${gameNum(b)} → <b>${gameNum(a)}</b>
-          <span class="${gainMain > 0.05 ? "up" : "dim"}">${gainMain > 0.05 ? "+" + gainMain.toFixed(1) + "%" : "already optimal"}</span></p>
+          <span class="${gainMain > 0.05 ? "up" : gainMain < -0.05 ? "down" : "dim"}">${gainMain > 0.05 ? "+" + gainMain.toFixed(1) + "%"
+            : gainMain < -0.05 ? gainMain.toFixed(1) + "% (no lone modules on supercharged slots)" : "already optimal"}</span></p>
         <p class="fine">${r.moved} item${r.moved === 1 ? "" : "s"} change slot (outlined). Hover a slot for its value in the new place.
-          Game values with supercharge and adjacency; the families that give ${esc(statLabel(stat))} are placed first, the rest after.</p>
+          Game values with supercharge and adjacency; the families that give ${esc(statLabel(stat))} are placed first, the rest after.
+          A supercharged slot is only used by a module that also gets adjacency there.</p>
         ${invGrid(r.grid, entry.title, { preview: true })}
         ${rows.length ? `<table class="t t--opt"><thead><tr><th>Family</th><th>Stat</th><th class="num">Now</th><th class="num">Proposed</th><th class="num">Change</th></tr></thead>
           <tbody>${rows.join("")}</tbody></table>` : ""}`;
@@ -413,5 +415,5 @@
     return true;
   }
 
-  window.SheetView = { show, _tipHtml: tipHtml };   // _tipHtml: for tests
+  window.SheetView = { show, tipHtml, _tipHtml: tipHtml };   // tipHtml: also the inventory page's tooltip; _tipHtml: for tests
 })();

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="views/distance.css">
   <link rel="stylesheet" href="views/system.css">
   <link rel="stylesheet" href="views/sheet.css">
+  <link rel="stylesheet" href="views/inventory.css">
   <link rel="stylesheet" href="components/search.css">
   <link rel="stylesheet" href="components/footer.css">
   <script src="lib/config.js"></script>
@@ -350,6 +351,7 @@ void main() {
   <script src="lib/sheet.js"></script>
   <script src="lib/optimize.js"></script>
   <script src="views/sheet.js"></script>
+  <script src="views/inventory.js"></script>
   <script src="components/distance.js"></script>
   <script src="components/search.js"></script>
   <script src="lib/app.js"></script>
@@ -364,6 +366,7 @@ void main() {
         { id: "address", icon: "address", label: "Enter address", hint: "No save? Type the portal glyphs", onSelect: () => Manual.open() },
         { id: "map", icon: "map", label: "Map", hint: "Your known space", disabled: true, onSelect: () => App.view("map") },
         { id: "sheet", icon: "sheet", label: "Character", hint: "Standing, ranks, ships and multi-tools", disabled: true, onSelect: () => App.view("sheet") },
+        { id: "inventory", icon: "inventory", label: "Inventory", hint: "Every container, and where an item is", disabled: true, onSelect: () => App.view("inventory") },
         {
           id: "reload", icon: "reload", label: "Reload save", hint: "Read the open save again from disk", disabled: true,
           onSelect: () => App.reload()

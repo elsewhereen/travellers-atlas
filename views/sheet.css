@@ -7,7 +7,7 @@ body[data-view="sheet"] .savelist,
 body[data-view="sheet"] .site-footer { display: none; }
 body:not([data-view="sheet"]) .sheet { display: none; }
 
-.sheet {
+.sheet, .invv {
   --sh-panel: rgba(7, 8, 14, 0.92);
   --sh-head: rgba(30, 32, 52, 0.95);
   --sh-line: rgba(170, 175, 210, 0.16);
@@ -119,19 +119,20 @@ body:not([data-view="sheet"]) .sheet { display: none; }
    scaled background). Without game icons the canvas is hidden and the tile below shows instead. */
 .ico { position: absolute; inset: 3px; }
 .ico canvas { display: block; width: 100%; height: 100%; }
-html:not(.game-icons) .ico canvas { display: none; }
-/* No game icons loaded (lib/gameicons.js): a tinted tile with the symbol or initials, coloured by kind. */
-html:not(.game-icons) .ico {
+html:not(.game-icons) .ico canvas, .ico--none canvas { display: none; }
+/* No game icons loaded (lib/gameicons.js), or none for this item: a tinted tile with the symbol or initials, coloured by kind. */
+html:not(.game-icons) .ico, .ico--none, .ico:not(:has(canvas)) {
   display: grid; place-items: center; container-type: inline-size; border-radius: 3px;
   background: var(--ico-tint, rgba(170, 175, 210, 0.16)); color: var(--card-text);
 }
-html:not(.game-icons) .ico::before {
+html:not(.game-icons) .ico::before, .ico--none::before, .ico:not(:has(canvas))::before {
   content: attr(data-ab); font-style: normal; font-weight: 600; font-size: 34cqi; letter-spacing: -0.02em; line-height: 1;
 }
 .ico--s { --ico-tint: rgba(255, 179, 107, 0.2); }   /* substance */
 .ico--p { --ico-tint: rgba(120, 200, 160, 0.18); }  /* product */
 .ico--t { --ico-tint: rgba(110, 160, 255, 0.2); }   /* technology */
 .ico--u { --ico-tint: rgba(180, 140, 255, 0.22); }  /* procedural upgrade */
+.ico--b { --ico-tint: rgba(150, 190, 230, 0.16); }  /* basepart: corvette part, portable buildable */
 .slot b {
   position: absolute; right: 2px; bottom: 1px; font-weight: 500; font-size: 0.62em; line-height: 1;
   font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #000, 0 0 2px #000;
@@ -142,7 +143,7 @@ html:not(.game-icons) .ico::before {
   font-family: var(--card-font); font-size: max(var(--font-min), 0.85rem); line-height: 1.4; color: var(--card-text);
   background: rgba(10, 11, 18, 0.97); border: 1px solid rgba(170, 175, 210, 0.4); box-shadow: 0 0.8em 2em rgba(0, 0, 0, 0.6);
 }
-.tip[hidden], body:not([data-view="sheet"]) .tip { display: none; }
+.tip[hidden], body:not([data-view="sheet"]):not([data-view="inventory"]) .tip { display: none; }
 .tip p { margin: 0; }
 .tip__name { font-weight: 500; font-size: 1.05em; }
 .tip__kind, .tip__note { color: var(--card-muted); font-size: 0.88em; }
