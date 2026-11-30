@@ -231,16 +231,12 @@
   // ---- Abilities ------------------------------------------------------------------------------------------------
 
   function abilities(m) {
-    const boxes = m.abilities.map(a => `<div class="abox"><span class="abox__k">${esc(a.short)}</span>
-      <span class="abox__v">${a.score}</span><span class="abox__m">${a.mod >= 0 ? "+" : "−"}${Math.abs(a.mod)}</span>
-      <span class="abox__n">${esc(a.name)}</span></div>`).join("");
     const rows = m.abilities.map(a => `<tr><th scope="row">${esc(a.name)}</th><td class="rank">${esc(a.title)}</td>
       <td class="num">${Math.max(a.rank, 0)}/${a.ranks}</td><td>${fmt(a.value)} ${esc(a.what.toLowerCase())}</td>
       <td class="dim">${a.next ? `${fmt(a.nextMin - a.value)} to ${esc(a.next)}` : "top rank"}</td></tr>`).join("");
-    return `<div class="aboxes">${boxes}</div>
-      <table class="t"><thead><tr><th>Ability</th><th>Rank</th><th class="num">Level</th><th>Based on</th><th>Next</th></tr></thead>
+    return `<table class="t"><thead><tr><th>Ability</th><th>Rank</th><th class="num">Level</th><th>Based on</th><th>Next</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <p class="fine">Each ability is one of the game's ranked stats. Score = 3 + 1.7 × level, modifier as in D&amp;D.</p>`;
+      <p class="fine">Each ability is one of the game's ranked stats.</p>`;
   }
 
   // ---- Standing and titles ---------------------------------------------------------------------------------------

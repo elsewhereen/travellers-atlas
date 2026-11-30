@@ -63,13 +63,6 @@ body:not([data-view="sheet"]) .sheet { display: none; }
 .t tr.hostile .rank { color: var(--tone-danger); }
 
 /* Abilities: six plain boxes across, as on a paper sheet */
-.aboxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6em; }
-.abox { display: grid; justify-items: center; padding: 0.45em 0.3em 0.5em; border: 1px solid var(--sh-frame); }
-.abox__k { font-family: var(--card-font-caps); font-weight: 600; font-size: 0.75em; letter-spacing: 0.2em; color: var(--card-muted); }
-.abox__v { font-family: var(--card-font-caps); font-size: 2em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.abox__m { font-size: 0.85em; padding: 0 0.6em; border: 1px solid var(--sh-frame); border-radius: 1em; font-variant-numeric: tabular-nums; }
-.abox__n { margin-top: 0.25em; font-size: 0.8em; color: var(--card-muted); }
-@media (max-width: 560px) { .aboxes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Notes */
 .notes { margin: 0; padding-left: 1.2em; display: grid; gap: 0.25em; }
