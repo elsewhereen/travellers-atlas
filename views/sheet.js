@@ -322,7 +322,6 @@
     }
     const near = m.factions.filter(f => f.next && f.value > 0 && f.nextMin - f.value <= 3).map(f => `${f.name} (${f.nextMin - f.value} to ${f.next})`);
     if (near.length) out.push(`Close to a new rank: ${esc(near.join(", "))}.`);
-    if (m.exosuit.cargo === 0) out.push("The exosuit has no cargo slots yet. Cargo slots hold larger stacks.");
     if (m.freighter) {
       const fl = m.freighter.stats.find(s => s.id === "FREI_FLEET"), gf = fl && grade(fl.value, fl.range);
       if (gf) out.push(`Freighter fleet coordination is ${gf.word} for class ${m.freighter.class} (${fmt(fl.value, 1)} in ${fl.range[0]}–${fl.range[1]}).`);
