@@ -188,7 +188,8 @@
     root.append(sceneEl, labelsEl, title, hover);
     document.body.append(root);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });   // no MSAA: on NVIDIA + Wayland Chromium a large
+    // multisampled, transparent canvas loses its sprites (stars, rings) from a certain window size on
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     sceneEl.append(renderer.domElement);

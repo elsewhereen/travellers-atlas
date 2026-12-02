@@ -262,7 +262,7 @@
     root.append(sceneEl, labelsEl, head, nav, hover);
     document.body.append(root);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });   // no MSAA: see views/map.js
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     sceneEl.append(renderer.domElement);
