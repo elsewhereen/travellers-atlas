@@ -212,3 +212,13 @@ html:not(.game-icons) .ico::before, .ico--none::before, .ico:not(:has(canvas))::
 }
 .corv-why p { margin: 0 0 0.7em; line-height: 1.45; }
 .corv-why .fine { font-size: 0.85em; color: var(--card-muted); }
+
+/* Corvette part rolls (Ships page) */
+.cr__wrap { overflow-x: auto; }
+.cr { min-width: 40em; }
+.cr th[scope="row"] { font-weight: 400; white-space: nowrap; }
+.cr th[scope="row"] small { display: block; color: var(--card-muted); font-size: 0.8em; }
+.cr__roll { vertical-align: top; }
+.cr__roll .g { display: block; font-variant-numeric: tabular-nums; }
+.cr__stats { display: block; font-size: 0.8em; color: var(--card-muted); line-height: 1.35; }
+.cr--best th[scope="row"] { color: var(--card-text); font-weight: 500; }

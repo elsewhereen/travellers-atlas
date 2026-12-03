@@ -1,14 +1,29 @@
 "use strict";
 /*
- * Settings pop-up (a Card) with two tabs: Saves (the save folder) and Icons (the game's icons).
- * Exposes window.Settings.open(tab?) with tab "saves" or "icons". Needs card.js, lib/saves.js and lib/gameicons.js.
+ * Settings pop-up (a Card) with three tabs: Saves (the save folder), Icons (the game's icons) and Pages (what the
+ * pages show). Exposes window.Settings.open(tab?) with tab "saves", "icons" or "pages", and Settings.pref(name) for
+ * the page options (kept in this browser; a change fires "prefs:changed"). Needs card.js, lib/saves.js and
+ * lib/gameicons.js.
  * Re-renders itself when either changes, staying on its tab.
  */
 (function () {
 
   let handle = null;
   let tab = "saves";
-  const TABS = [["saves", "Saves"], ["icons", "Icons"]];
+  const TABS = [["saves", "Saves"], ["icons", "Icons"], ["pages", "Pages"]];
+
+  // Page options: name -> [default, label, what it does]
+  const PREFS = {
+    corvetteRolls: [true, "Corvette part rolls", "On the Ships page: the module every corvette part gives in this save, as 1st, 2nd and 3rd copy."],
+  };
+  function pref(name) {
+    try { const v = localStorage.getItem("atlas.pref." + name); if (v != null) return v === "1"; } catch (e) { /* no storage */ }
+    return PREFS[name] ? PREFS[name][0] : false;
+  }
+  function setPref(name, on) {
+    try { localStorage.setItem("atlas.pref." + name, on ? "1" : "0"); } catch (e) { /* no storage */ }
+    dispatchEvent(new CustomEvent("prefs:changed", { detail: { name, on } }));
+  }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -105,6 +120,16 @@
       if (st.status !== "none") {
         actions.push({ key: "X", label: "Forget folder", hint: "Stop using this folder", onSelect: () => Saves.forget() });
       }
+    } else if (tab === "pages") {
+      const box = el("div");
+      for (const [name, [, label, desc]] of Object.entries(PREFS)) {
+        const on = pref(name);
+        box.append(field(label, on ? "Shown" : "Hidden", on ? "ok" : "none"), el("p", "card__note", desc));
+        actions.push({ key: "C", label: on ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`,
+                       hint: on ? "Leave it off the page" : "Put it back on the page",
+                       onSelect: () => { setPref(name, !on); render(true); } });
+      }
+      panel.append(box);
     } else {
       panel.append(iconsContent(g));
       if (g.status !== "working") {
@@ -129,5 +154,5 @@
   addEventListener("saves:changed", () => { if (handle && handle.el.isConnected) render(true); });
   addEventListener("gameicons:changed", () => { if (handle && handle.el.isConnected) render(true); });
 
-  window.Settings = { open: t => { if (t) tab = t; render(false); } };
+  window.Settings = { open: t => { if (t) tab = t; render(false); }, pref };
 })();

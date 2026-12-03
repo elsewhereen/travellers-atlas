@@ -375,7 +375,8 @@
         <h2 class="top__name">${esc(w.saveName || data.save.name || "Traveller")}</h2>
       </header>
       ${page === "ships" ? section("sh", "Starships", m.ships.map(s => gearBlock(s, "ship")).join(""), `${m.ships.length} owned`)
-        + (m.freighter || fleet ? section("fr", "Freighter and fleet", (m.freighter ? gearBlock(m.freighter, "freighter") : "") + fleet) : "") + src
+        + (m.freighter || fleet ? section("fr", "Freighter and fleet", (m.freighter ? gearBlock(m.freighter, "freighter") : "") + fleet) : "")
+        + (m.corvetteRolls && (!window.Settings || Settings.pref("corvetteRolls")) ? section("cr", "Corvette part rolls", corvetteRollsHtml(m.corvetteRolls), "this save") : "") + src
       : page === "tools" ? section("mt", "Multi-tools", m.tools.map(t => gearBlock(t, "tool", `${t.type} multi-tool`)).join(""), `${m.tools.length} owned`) + src : `
       ${section("char", "Character", character)}
       ${section("ab", "Abilities", abilities(m))}
@@ -391,6 +392,27 @@
       ${section("ch", "Chronicle", chron)}
       ${src}`}
     </div>`;
+  }
+
+  // ---- Corvette part rolls (Sheet.compute -> corvetteRolls): one table per module type ---------------------------
+
+  function corvetteRollsHtml(cr) {
+    const cell = r => {
+      const q = r.quality == null ? null : Math.round(r.quality * 100);
+      const word = q == null ? "none" : q >= 90 ? "exceptional" : q >= 66 ? "strong" : q >= 33 ? "average" : "weak";
+      return `<td class="cr__roll"><span class="g g--${word}">${q == null ? "–" : q + "%"}</span>
+        <span class="cr__stats">${r.stats.map(s => `${esc(s.label)} ${esc(s.text)}`).join(" · ")}</span></td>`;
+    };
+    return `<p class="fine">Every corvette part type gives its module a fixed roll in this save: the game seeds it from
+      the part, the save's GameSeed and how many modules of that kind the corvette already has. So the 1st, 2nd and 3rd
+      copy of a part always roll the same, whatever corvette, station or rebuild (only three of a kind count, and only
+      one cockpit). The
+      percentage is the roll's mean place in its stat ranges; ★ marks the best first copy of each module.</p>
+      ${cr.groups.map(gr => `<h4 class="h4">${esc(gr.name)} <small>${gr.parts.length} part${gr.parts.length === 1 ? "" : "s"}</small></h4>
+      <div class="cr__wrap"><table class="t cr"><thead><tr><th>Part</th>${["1st", "2nd", "3rd"].slice(0, Math.max(...gr.parts.map(p => p.rolls.length))).map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>
+      ${gr.parts.map(pt => `<tr${pt.best ? ' class="cr--best"' : ""}><th scope="row">${pt.best ? "★ " : ""}${esc(pt.name)}
+        <small>${esc(pt.cat.replace(/^Corvette /, ""))}</small></th>${pt.rolls.map(cell).join("")}</tr>`).join("")}
+      </tbody></table></div>`).join("")}`;
   }
 
   // ---- Corvette rolls: why the first Create settles the base stats for good ------------------------------------------
@@ -421,7 +443,11 @@
   }
 
   // page: "sheet" (the character), "ships" or "tools" (the starships or multi-tools on their own page)
+  let last = null;   // [data, page] of the page on screen, to redraw it when a page option changes
+  addEventListener("prefs:changed", () => { if (last && document.body.dataset.view === last[1]) show(last[0], last[1]); });
+
   function show(data, page = "sheet") {
+    last = [data, page];
     if (!data || !data.player) return false;
     const m = Sheet.compute(data.player, data.common, data);
     if (!root) {
