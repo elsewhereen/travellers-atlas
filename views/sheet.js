@@ -92,7 +92,7 @@
       out.push(`<table class="tip__stats">${d.s.map(([st, v]) => { const f = Sheet.formatStat(st, v, !!d.up);
         return `<tr><td>${esc(f.label)}</td><td>${esc(f.text)}</td></tr>`; }).join("")}</table>`);
     }
-    const rolled = d && d.r && d.r.length && t.seed != null && t.id && !t.id.startsWith("CV_") && window.ProcTech
+    const rolled = d && d.r && d.r.length && t.seed != null && t.id && window.ProcTech
       ? ProcTech.roll(d, Number(t.seed)) : null;
     if (rolled) {
       const range = Object.fromEntries(d.r.map(r => [r[0], r]));
@@ -266,17 +266,19 @@
 
   function statTable(o) {
     if (!o.stats.length) return "";
+    const sh = o.shown || {};
     const rows = o.stats.map(s => {
       const r = s.range, gr = grade(s.value, r);
       const others = CLASSES.filter(c => s.all[c] && s.all[c][1] > 0).map(c => `${c} ${s.all[c][0]}–${s.all[c][1]}`).join(" · ");
       return `<tr title="${esc(others ? "Ranges: " + others : "")}"><th scope="row">${esc(s.label)}</th>
         <td class="num">${fmt(s.value, 1)}</td>
-        <td class="num dim">${r ? `${r[0]}–${r[1]}` : "–"}</td>
+        ${o.shown ? `<td class="num">${sh[s.id] != null ? ((sh.estimated || []).includes(s.id) ? `<span title="Estimate from the corvette's part positions">≈ ${fmt(sh[s.id], 1)}</span>` : fmt(sh[s.id], 1)) : `<span class="dim">–</span>`}</td>` : ""}
+        <td class="num dim"${s.borrowed ? ` title="The corvette table says 0–0 for class C; the roll is read in the ${s.borrowed} range, which upgrades keep"` : ""}>${r ? `${r[0]}–${r[1]}${s.borrowed ? "*" : ""}` : "–"}</td>
         <td class="barcell">${gr ? `<span class="bar"><i style="width:${(gr.t * 100).toFixed(0)}%"></i></span>` : ""}</td>
-        <td class="g g--${gr ? gr.word : "none"}">${gr ? `${Math.round(gr.t * 100)}% · ${gr.word}` : r ? "fixed" : "no roll"}</td></tr>`;
+        <td class="g g--${gr ? gr.word : "none"}">${gr ? `${Math.round(gr.t * 100)}% · ${gr.word}` : r && r[1] === 0 && Math.abs(s.value) < 0.001 ? "not rolled" : r ? "no table range" : "no roll"}</td></tr>`;
     }).join("");
-    return `<table class="t t--stats"><thead><tr><th>Base stat</th><th class="num">Value</th><th class="num">${esc(o.class)}-class roll</th><th colspan="2">Place in range</th></tr></thead>
-      <tbody>${rows}</tbody></table>`;
+    return `<table class="t t--stats"><thead><tr><th>Base stat</th><th class="num">Value</th>${o.shown ? `<th class="num" title="What the game's ship panel shows, modules included">In game</th>` : ""}<th class="num">${esc(o.class)}-class roll</th><th colspan="2">Place in range</th></tr></thead>
+      <tbody>${rows}</tbody></table>${o.shown ? `<p class="fine">In game: the ship panel's number with modules. Damage adds up every fitted weapon type, not just the one in use. Maneuverability comes from the ship's seed and boost modules, and the rolled agility counts twice on boost maneuverability.${o.stats.some(s => s.borrowed) ? ` * The corvette table has no C-class range for this stat, so the roll is placed in the ${o.stats.find(s => s.borrowed).borrowed} range. Each class upgrade keeps a stat's place in its range, so the percentage is also what the corvette gets as B, A and S.` : ""}${o.type === "Corvette" ? " A corvette's maneuverability also falls with its built size. The save does not hold the size, so ≈ is an estimate from the part positions (one 3 u cell per part); four readings on one corvette came within 2 of the game, all a little low." : ""}</p>` : ""}`;
   }
 
   function slotText(o, kind) {
@@ -299,6 +301,7 @@
     return `<article class="gear">
       <h4>${cls(o.class)} ${esc(name)} <small>${esc(o.class)}-class ${esc(typeLabel || o.type)}${tags ? ` · ${tags}` : ""}</small></h4>
       <p class="gear__slots">${slotText(o, kind)}</p>
+      ${o.table === "Corvette" ? `<button type="button" class="tab-btn" data-corv="${corvs.push(o) - 1}">How the rolls are set</button>` : ""}
       ${statTable(o)}
       ${o.grids && o.grids.length ? `<div class="invs">${o.grids.map(g => invGrid(g, name)).join("")}</div>` : ""}
     </article>`;
@@ -332,7 +335,7 @@
 
   // ---- The page --------------------------------------------------------------------------------------------------
 
-  function render(m, data) {
+  function render(m, data, page) {
     const w = m.who;
     const place = [w.system, w.region].filter(Boolean).join(", ");
     const races = Object.entries(w.races).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${esc(r)} ${n}`).join(", ");
@@ -360,35 +363,65 @@
         <td class="num">${f.expeditions}</td><td class="num">${f.successRate != null ? Math.round(f.successRate * 100) + "%" : "–"}</td>
         <td class="dim">${esc(f.traits.join(", "))}</td></tr>`).join("")}</tbody></table>` : "";
 
+    const src = `<p class="fine sheet__src">From ${esc(data.save.file || data.save.name || "the save")}${data.save.modified ? `, saved ${new Date(data.save.modified).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : ""}.
+        Base stats only; installed technology adds to them in the game. Ranges and ranks are the game's own tables.</p>`;
+
     const chron = `<div class="chron">${m.log.map(([g, rows]) => `<div><h4 class="h4">${esc(g)}</h4>${kv(rows.map(([l, v, u]) =>
       [esc(l), (u === "h" || u === "min" || u === "k u" ? fmt(v, 1) : u === "u" ? big(v) : fmt(v)) + (u && u !== "u" ? ` <span class="dim">${esc(u)}</span>` : "")]))}</div>`).join("")}</div>`;
 
     return `<div class="sheet__inner">
       <header class="top">
-        <p class="top__eyebrow">Traveller · ${esc(data.galaxy.name)}</p>
+        <p class="top__eyebrow">${page === "ships" ? "Starships" : page === "tools" ? "Multi-tools" : "Traveller"} · ${esc(data.galaxy.name)}</p>
         <h2 class="top__name">${esc(w.saveName || data.save.name || "Traveller")}</h2>
       </header>
+      ${page === "ships" ? section("sh", "Starships", m.ships.map(s => gearBlock(s, "ship")).join(""), `${m.ships.length} owned`)
+        + (m.freighter || fleet ? section("fr", "Freighter and fleet", (m.freighter ? gearBlock(m.freighter, "freighter") : "") + fleet) : "") + src
+      : page === "tools" ? section("mt", "Multi-tools", m.tools.map(t => gearBlock(t, "tool", `${t.type} multi-tool`)).join(""), `${m.tools.length} owned`) + src : `
       ${section("char", "Character", character)}
       ${section("ab", "Abilities", abilities(m))}
       ${section("st", "Standing", standing(m))}
       ${section("ti", "Titles", titles(m))}
       ${n.length ? section("no", "Notes", `<ul class="notes">${n.map(x => `<li>${x}</li>`).join("")}</ul>`) : ""}
-      ${section("sh", "Starships", m.ships.map(s => gearBlock(s, "ship")).join(""), `${m.ships.length} owned`)}
-      ${section("mt", "Multi-tools", m.tools.map(t => gearBlock(t, "tool", `${t.type} multi-tool`)).join(""), `${m.tools.length} owned`)}
       ${section("ex", "Exosuit", `<article class="gear"><h4>${cls(ex.class)} Exosuit <small>${esc(ex.class)}-class</small></h4>
         <p class="gear__slots"><b>${ex.slots}</b> general · <b>${ex.techSlots}</b> tech · <b>${ex.cargo}</b> cargo${ex.supercharged ? ` · <b>${ex.supercharged}</b> supercharged` : ""}</p>
         <div class="invs">${ex.grids.map(g => invGrid(g, "Exosuit")).join("")}</div></article>`)}
-      ${m.freighter || fleet ? section("fr", "Freighter and fleet", (m.freighter ? gearBlock(m.freighter, "freighter") : "") + fleet) : ""}
       ${m.settlements.length ? section("se", "Settlement", m.settlements.map(s => `<article class="gear"><h4>${esc(s.name)}</h4>
         <p class="gear__slots">Overseer since ${s.claimed ? s.claimed.toISOString().slice(0, 10) : "?"} · <b>${s.judgements}</b> judgements · <b>${s.sentinelAttacks}</b> sentinel attacks · started with ${s.initialPop} settlers</p>
         ${s.perks.length ? `<p class="gear__tech"><span class="lbl">Perks</span> ${s.perks.map(esc).join(", ")}</p>` : ""}</article>`).join("")) : ""}
       ${section("ch", "Chronicle", chron)}
-      <p class="fine sheet__src">From ${esc(data.save.file || data.save.name || "the save")}${data.save.modified ? `, saved ${new Date(data.save.modified).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : ""}.
-        Base stats only; installed technology adds to them in the game. Ranges and ranks are the game's own tables.</p>
+      ${src}`}
     </div>`;
   }
 
-  function show(data) {
+  // ---- Corvette rolls: why the first Create settles the base stats for good ------------------------------------------
+
+  let corvs = [];
+  function corvetteRolls(o) {
+    const p = document.createElement("div");
+    p.className = "corv-why";
+    const places = o.stats.map(s => [s, grade(s.value, s.range)]).filter(([, g]) => g);
+    const S = id => { const st = o.stats.find(x => x.id === id), g = grade(st && st.value, st && st.range), r = st && st.all.S;
+      return g && r ? fmt(r[0] + g.t * (r[1] - r[0]), 1) : "–"; };
+    p.innerHTML = `
+      <p>A corvette gets its seed when you press <b>Create</b>: the Unix time of that moment. Every press of Create
+      is a new roll, and the result shows when you finalize.</p>
+      <p>The seed then belongs to the ship for good. A class upgrade does not roll again: each base stat keeps its
+      place in its range, and only the range moves to the new class. Restoring a save and upgrading again gives the
+      same numbers and the same new supercharged slot.</p>
+      <p>So when you finalize your first design, the base stats for the ship's whole life are already decided,
+      B, A and S included. Rebuilding the parts later keeps the seed.</p>
+      ${places.length ? `<p>This corvette's places: ${places.map(([s, g]) => `${esc(s.label.toLowerCase())} ${Math.round(g.t * 100)} %`).join(", ")}.
+      As S-class that is about ${S("SHIP_DAMAGE")} damage, ${S("SHIP_SHIELD")} shield, ${S("SHIP_HYPERDRIVE")} hyperdrive and ${S("SHIP_AGILE")} agility.</p>` : ""}
+      <p>To roll a good one: save the full design, press Create on a small design until all four places are high,
+      then load the saved design and finish it.</p>
+      <p class="fine">B is the odd step: its damage and agility ranges (3–8, 0–5) sit below what C rolls in (8–15,
+      5–15), so B always loses damage and agility. A matches C on damage, and S beats C on everything.
+      Measured on two corvettes (C → B → A).</p>`;
+    Card.popup({ title: "Corvette rolls", subtitle: o.name || "Corvette", content: p, width: "34em" });
+  }
+
+  // page: "sheet" (the character), "ships" or "tools" (the starships or multi-tools on their own page)
+  function show(data, page = "sheet") {
     if (!data || !data.player) return false;
     const m = Sheet.compute(data.player, data.common, data);
     if (!root) {
@@ -401,12 +434,16 @@
       root.addEventListener("focusin", e => { const c = e.target.closest("[data-tip]"); if (c) showTip(c); });
       root.addEventListener("focusout", hideTip);
       root.addEventListener("scroll", hideTip, { passive: true });
-      root.addEventListener("click", e => { const b = e.target.closest("[data-opt]"); if (b) openOptimizer(optGrids[+b.dataset.opt]); });
+      root.addEventListener("click", e => {
+        const b = e.target.closest("[data-opt]"); if (b) openOptimizer(optGrids[+b.dataset.opt]);
+        const c = e.target.closest("[data-corv]"); if (c) corvetteRolls(corvs[+c.dataset.corv]);
+      });
     }
-    tips = []; optGrids = [];
-    root.innerHTML = render(m, data);
+    tips = []; optGrids = []; corvs = [];
+    root.innerHTML = render(m, data, page);
     root.scrollTop = 0;
-    document.body.dataset.view = "sheet";
+    root.setAttribute("aria-label", page === "ships" ? "Starships" : page === "tools" ? "Multi-tools" : "Character sheet");
+    document.body.dataset.view = page;
     return true;
   }
 

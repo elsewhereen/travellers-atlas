@@ -2,10 +2,10 @@
    everything that has rows; the only graphic is a thin bar for where a ship or tool stat sits in its class range.
    Colour is kept for three things: rank titles (amber), class letters, and the stat grade word. */
 
-body[data-view="sheet"] .masthead,
-body[data-view="sheet"] .savelist,
-body[data-view="sheet"] .site-footer { display: none; }
-body:not([data-view="sheet"]) .sheet { display: none; }
+body[data-view="sheet"] .masthead, body[data-view="ships"] .masthead, body[data-view="tools"] .masthead,
+body[data-view="sheet"] .savelist, body[data-view="ships"] .savelist, body[data-view="tools"] .savelist,
+body[data-view="sheet"] .site-footer, body[data-view="ships"] .site-footer, body[data-view="tools"] .site-footer { display: none; }
+body:not([data-view="sheet"]):not([data-view="ships"]):not([data-view="tools"]) .sheet { display: none; }
 
 .sheet, .invv {
   --sh-panel: rgba(7, 8, 14, 0.92);
@@ -136,7 +136,7 @@ html:not(.game-icons) .ico::before, .ico--none::before, .ico:not(:has(canvas))::
   font-family: var(--card-font); font-size: max(var(--font-min), 0.85rem); line-height: 1.4; color: var(--card-text);
   background: rgba(10, 11, 18, 0.97); border: 1px solid rgba(170, 175, 210, 0.4); box-shadow: 0 0.8em 2em rgba(0, 0, 0, 0.6);
 }
-.tip[hidden], body:not([data-view="sheet"]):not([data-view="inventory"]) .tip { display: none; }
+.tip[hidden], body:not([data-view="sheet"]):not([data-view="ships"]):not([data-view="tools"]):not([data-view="inventory"]) .tip { display: none; }
 .tip p { margin: 0; }
 .tip__name { font-weight: 500; font-size: 1.05em; }
 .tip__kind, .tip__note { color: var(--card-muted); font-size: 0.88em; }
@@ -177,3 +177,38 @@ html:not(.game-icons) .ico::before, .ico--none::before, .ico:not(:has(canvas))::
 .card-layer .card__body:has(.opt) { background: rgba(6, 7, 12, 0.97); }
 .slot--over { border-color: rgba(255, 122, 107, 0.9); }
 .slot--over::after { content: "!"; position: absolute; left: 3px; top: 1px; font: 700 0.75em/1 var(--card-font); color: var(--tone-danger); text-shadow: 0 0 3px #000; }
+
+/* Trapezoid button (same shape as the search tab) */
+.tab-btn {
+  justify-self: start;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  padding: 0.4em 2em 0.5em;
+  font: inherit;
+  font-size: 0.82em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--card-text);
+  background: rgba(236, 228, 214, 0.32);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1em) 100%, 1em 100%);
+  cursor: pointer;
+  transition: background 0.15s, filter 0.15s, color 0.15s;
+}
+.tab-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 1px 1px;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(40, 44, 78, 0.95), rgba(20, 22, 40, 0.95));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1em + 0.4px) 100%, calc(1em - 0.4px) 100%);
+}
+.tab-btn:hover, .tab-btn:focus-visible {
+  background: rgba(255, 214, 150, 0.95);
+  color: #fff;
+  outline: none;
+  filter: drop-shadow(0 0 0.6em rgba(255, 179, 107, 0.5));
+}
+.corv-why p { margin: 0 0 0.7em; line-height: 1.45; }
+.corv-why .fine { font-size: 0.85em; color: var(--card-muted); }

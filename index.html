@@ -365,7 +365,9 @@ void main() {
         { id: "saves", icon: "saves", label: "Saves", hint: "Choose a save", onSelect: () => App.view("home") },
         { id: "address", icon: "address", label: "Enter address", hint: "No save? Type the portal glyphs", onSelect: () => Manual.open() },
         { id: "map", icon: "map", label: "Map", hint: "Your known space", disabled: true, onSelect: () => App.view("map") },
-        { id: "sheet", icon: "sheet", label: "Character", hint: "Standing, ranks, ships and multi-tools", disabled: true, onSelect: () => App.view("sheet") },
+        { id: "sheet", icon: "sheet", label: "Character", hint: "Standing, ranks and exosuit", disabled: true, onSelect: () => App.view("sheet") },
+        { id: "ships", icon: "ships", label: "Ships", hint: "Starships, freighter and fleet", disabled: true, onSelect: () => App.view("ships") },
+        { id: "tools", icon: "tools", label: "Multi-tools", hint: "Multi-tools, their rolls and technology", disabled: true, onSelect: () => App.view("tools") },
         { id: "inventory", icon: "inventory", label: "Inventory", hint: "Every container, and where an item is", disabled: true, onSelect: () => App.view("inventory") },
         {
           id: "reload", icon: "reload", label: "Reload save", hint: "Read the open save again from disk", disabled: true,
