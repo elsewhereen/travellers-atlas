@@ -407,11 +407,12 @@
       the part, the save's GameSeed and how many modules of that kind the corvette already has. So the 1st, 2nd and 3rd
       copy of a part always roll the same, whatever corvette, station or rebuild (only three of a kind count, and only
       one cockpit). The
-      percentage is the roll's mean place in its stat ranges; ★ marks the best first copy of each module.</p>
+      percentage is the roll's mean place in its stat ranges; ★ marks the part with the best first copy among those
+      that give the same module.</p>
       ${cr.groups.map(gr => `<h4 class="h4">${esc(gr.name)} <small>${gr.parts.length} part${gr.parts.length === 1 ? "" : "s"}</small></h4>
       <div class="cr__wrap"><table class="t cr"><thead><tr><th>Part</th>${["1st", "2nd", "3rd"].slice(0, Math.max(...gr.parts.map(p => p.rolls.length))).map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>
       ${gr.parts.map(pt => `<tr${pt.best ? ' class="cr--best"' : ""}><th scope="row">${pt.best ? "★ " : ""}${esc(pt.name)}
-        <small>${esc(pt.cat.replace(/^Corvette /, ""))}</small></th>${pt.rolls.map(cell).join("")}</tr>`).join("")}
+        <small>${esc(pt.module)} · ${esc(pt.id)}</small></th>${pt.rolls.map(cell).join("")}</tr>`).join("")}
       </tbody></table></div>`).join("")}`;
   }
 
